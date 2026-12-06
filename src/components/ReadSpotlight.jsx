@@ -11,6 +11,7 @@ function ReadSpotlight({ actions }) {
     return <p className="readspotlight-empty">The read for each bet or raise appears here as you log it.</p>
   }
 
+  const reasons = latest.reasons ?? []
   const percent = Math.round(latest.probability * 100)
   const tone = getLikelihoodTone(percent)
   return (
@@ -24,11 +25,15 @@ function ReadSpotlight({ actions }) {
       <div className="readspotlight-track">
         <div className="readspotlight-fill" style={{ width: `${percent}%` }}></div>
       </div>
-      <ul className="readspotlight-reasons">
-        {(latest.reasons ?? []).map((reason) => (
-          <li key={reason.code || reason.description}>{reason.description}</li>
-        ))}
-      </ul>
+      {reasons.length > 0 ? (
+        <ul className="readspotlight-reasons">
+          {reasons.map((reason) => (
+            <li key={reason.code || reason.description}>{reason.description}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="readspotlight-note">No single factor moved this read much.</p>
+      )}
       <p className="readspotlight-note">Unvalidated estimate, not a probability.</p>
     </section>
   )
