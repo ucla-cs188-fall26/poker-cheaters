@@ -30,6 +30,11 @@
 }
 
 .readboard-row {
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   display: grid;
   grid-template-columns: minmax(70px, 1fr) minmax(60px, 1.2fr) auto auto;
   align-items: center;
@@ -101,4 +106,29 @@
 
 .readboard-dot.readboard-high {
   background: var(--tell-coral);
+}
+
+.readboard-why {
+  margin: 4px 0 0;
+  padding: 10px 14px;
+  border: 1px dashed var(--tell-border);
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.readboard-why-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--tell-dim);
+}
+
+.readboard-reasons {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+p.readboard-reasons {
+  padding-left: 0;
+  color: var(--tell-muted);
 }
