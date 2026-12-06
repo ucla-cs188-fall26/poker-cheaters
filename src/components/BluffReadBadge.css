@@ -91,22 +91,14 @@
 }
 
 .bluffread-reasons {
-  position: absolute;
-  z-index: 5;
-  top: calc(100% + 6px);
-  left: 50%;
-  width: 220px;
-  margin: 0;
-  padding: 10px 12px 10px 26px;
-  transform: translateX(-50%);
-  border: 1px solid var(--tell-outline);
-  border-radius: 12px;
-  background: var(--tell-surface);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  width: min(220px, 60vw);
+  margin: 8px 0 0;
+  padding: 8px 4px 2px 18px;
+  border-top: 1px solid var(--tell-border);
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 13px;
   color: var(--tell-text);
-  animation: bluffread-pop 0.2s var(--tell-ease) both;
+  animation: bluffread-expand 0.2s var(--tell-ease) both;
 }
 
 .bluffread-reasons li + li {
@@ -125,13 +117,9 @@
   }
 }
 
-.bluffread-reasons {
-  animation-name: bluffread-pop-center;
-}
-
-@keyframes bluffread-pop-center {
+@keyframes bluffread-expand {
   from {
     opacity: 0;
-    transform: translate(-50%, 6px);
+    transform: translateY(-4px);
   }
 }
