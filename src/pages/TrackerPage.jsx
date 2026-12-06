@@ -6,6 +6,7 @@ import DealPrompt from '../components/DealPrompt.jsx'
 import HandResult from '../components/HandResult.jsx'
 import LiveTable from '../components/LiveTable.jsx'
 import PageNotice from '../components/PageNotice.jsx'
+import ReadSpotlight from '../components/ReadSpotlight.jsx'
 import ShowdownPanel from '../components/ShowdownPanel.jsx'
 import TableSetup from '../components/TableSetup.jsx'
 import TrackerCamera from '../components/TrackerCamera.jsx'
@@ -243,6 +244,7 @@ function TrackerSession({ sessionId }) {
           <div className="trackerpage-main">
             {table && (
               <>
+                <ReadSpotlight actions={hand.actions} />
                 {table.phase === 'betting' && (
                   <ActionForm
                     key={`${hand.id}-${hand.actions.length}-${hand.board.length}`}
