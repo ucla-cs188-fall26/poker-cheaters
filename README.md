@@ -6,6 +6,29 @@
 
 A course project that estimates whether a poker player is bluffing. The working app, **Tell**, is a card tracker: one person logs a game hand by hand and gets a bluff read, with its main reasons, on each bet an opponent makes.
 
+## Quick start (for graders)
+
+No accounts, API keys or database setup needed. You only need [Node.js](https://nodejs.org) 22.12 or newer.
+
+In a terminal, from the project folder:
+
+```sh
+npm install
+npm run local
+```
+
+Then open **http://localhost:3000**. You are signed in automatically as "Demo User". Press Ctrl+C to stop.
+
+**Try it in two minutes:**
+
+1. Click **Track** and start a session.
+2. On the table, tap **+** to seat yourself and two opponents, give someone the button, and deal.
+3. Log each player's action in turn. Call or check until the app asks for the flop, then pick three cards.
+4. Have an opponent **bet**. Their bluff read and its reasons appear in the latest read panel.
+5. Finish the hand: enter the cards the bettor showed and choose the winner. **Insights** now counts that bet.
+
+Local mode replaces Google sign-in and the hosted database, so those two are not exercised. Everything else runs the same code as the deployed app. Your data is saved in `.local-db/`; delete that folder to start over. If port 3000 is busy, set the `PORT` environment variable to another number.
+
 ## The name
 
 <img src="docs/brand/tell-pixel-emblem.png" width="192" align="right" alt="Tell emblem: the dealer in a black suit and red tie, his head the ace of diamonds, winking behind a monocle, inside a gold ring">
@@ -21,9 +44,9 @@ It runs on Vercel alone: a React (Vite) frontend plus serverless functions in `a
 
 Project conventions are in [AGENTS.md](AGENTS.md).
 
-## Run it locally
+## Developing with real sign-in and database
 
-You need Node 22+, the Vercel CLI (`npm i -g vercel`), a Google OAuth client and a Neon database.
+For development against Google sign-in and Neon (to just try the app, use the [quick start](#quick-start-for-graders)). You need Node 22.12+, the Vercel CLI (`npm i -g vercel`), a Google OAuth client and a Neon database.
 
 1. `npm install`
 2. Copy `.env.example` to `.env.local` and fill it in. Vercel won't pull Sensitive values, so copy the Google OAuth client and the Neon connection string from their consoles.
@@ -36,7 +59,7 @@ Other commands: `npm run build` and `npm run lint`. The app has no JavaScript te
 
 ## Using the tracker
 
-Sign in with Google. The username and password form on the login page is visual only.
+On the deployed app, sign in with Google (local mode signs you in for you). The username and password form on the login page is visual only.
 
 1. **Start a session** on the Track page (`/sessions`).
 2. **Seat the table:** tap a + on the six-seat table to add each player, tap a player to give them the button, set the blinds, and deal. After that the button moves by itself each hand.

@@ -67,10 +67,19 @@ export async function createSession(res, userId, userAgent) {
   setCookie(res, SESSION_COOKIE, token, { maxAge: SESSION_MAX_AGE })
 }
 
+let localUser
+
+// Only scripts/local.js calls this: every request is then this user, with no sign-in.
+// Nothing in a deployment calls it, and no setting or request can.
+export function setLocalUser(user) {
+  localUser = user
+}
+
 // Returns the logged-in user for this request, or null.
 // If `res` is given and the session is past its halfway point, it is renewed
 // to the full 30 days (sliding expiry), so active users stay logged in.
 export async function getUserFromRequest(req, res) {
+  if (localUser) return localUser
   const token = parseCookies(req)[SESSION_COOKIE]
   if (!token) return null
   const tokenHash = hashToken(token)

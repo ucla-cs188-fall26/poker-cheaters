@@ -33,6 +33,14 @@ The app runs on Vercel alone: static frontend plus serverless functions in `api/
 - Frontend calls to the API still go through the axios instance (`helpers/api.js`, `helpers/auth.js`). The Google button is a plain link to `/api/auth/google`, because it is a browser redirect, not an API query.
 - Run locally with `vercel dev` (port 3000) so the `api/` functions work. Plain `npm run dev` serves only the frontend, so login and the tracker don't work there. `vercel env pull` can't fetch Sensitive values, so copy the Google and Neon values in by hand (see `.env.example`).
 
+## Local mode (no sign-in)
+
+`npm run local` (`scripts/local.js`) serves the app and the `api/` functions in one Node process, with an embedded Postgres (PGlite) in `.local-db/` and one demo user. It exists so graders can run the app with only Node.
+
+- The sign-in bypass is `setLocalUser()` / `setLocalDatabase()` in `api/_lib/`. Only `scripts/local.js` may call them. Never call them from `api/`, and never switch the bypass on from an environment variable or request.
+- The server listens on `127.0.0.1` only. Keep it that way.
+- The script imitates what the functions use of Vercel's `req`/`res` (`query`, `body`, `status`, `json`). If a function starts using more, add it there.
+
 ## Uploaded artifacts (zips, HTML, mockups)
 
 Never copy an uploaded artifact in word for word. Always refactor it to follow this file:
