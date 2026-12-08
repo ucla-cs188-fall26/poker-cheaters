@@ -10,9 +10,11 @@ A course project that estimates whether a poker player is bluffing. The working 
 
 No accounts, API keys or database setup needed. You only need [Node.js](https://nodejs.org) 22.12 or newer.
 
-In a terminal, from the project folder:
+In a terminal:
 
 ```sh
+git clone https://github.com/ucla-cs188-fall26/poker-cheaters
+cd poker-cheaters
 npm install
 npm run local
 ```
@@ -22,10 +24,10 @@ Then open **http://localhost:3000**. You are signed in automatically as "Demo Us
 **Try it in two minutes:**
 
 1. Click **Track** and start a session.
-2. On the table, tap **+** to seat yourself and two opponents, give someone the button, and deal.
+2. On the table, tap **+** to seat yourself and two opponents (type a name to create each one), then click **Deal hand 1**.
 3. Log each player's action in turn. Call or check until the app asks for the flop, then pick three cards.
 4. Have an opponent **bet**. Their bluff read and its reasons appear in the latest read panel.
-5. Finish the hand: enter the cards the bettor showed and choose the winner. **Insights** now counts that bet.
+5. Have the other players fold. Enter the bettor's two cards as shown, then confirm the winner. **Insights** now counts that bet.
 
 Local mode replaces Google sign-in and the hosted database, so those two are not exercised. Everything else runs the same code as the deployed app. Your data is saved in `.local-db/`; delete that folder to start over. If port 3000 is busy, set the `PORT` environment variable to another number.
 
@@ -39,8 +41,9 @@ The mascot is a dealer whose head is the ace of diamonds. He winks with one eye 
 
 <br clear="right">
 
-## Setup
-It runs on Vercel alone: a React (Vite) frontend plus serverless functions in `api/`, with a Neon Postgres database. A Python prediction backend is kept in `backend/`, but [the app doesn't use it](#the-prediction-backend-not-used).
+## How it's built
+
+The deployed app runs on Vercel alone: a React (Vite) frontend plus serverless functions in `api/`, with a Neon Postgres database. Local mode (`scripts/local.js`) runs the same frontend and functions in one Node process with an embedded Postgres. A Python prediction backend is kept in `backend/`, but [the app doesn't use it](#the-prediction-backend-not-used).
 
 Project conventions are in [AGENTS.md](AGENTS.md).
 
@@ -99,7 +102,7 @@ Three ways of showing the live read were compared:
 |---|---|---|
 | Badge in the hand list | A read attached to each action, reasons on tap | Kept |
 | Spotlight | One large read for the latest bet, reasons always shown | Chosen and merged ([PROTOTYPE.md](PROTOTYPE.md)) |
-| Read board | One row per opponent, comparing reads and trends | Not merged (branch `prototype/parallel-b-read-board`) |
+| Read board | One row per opponent, comparing reads and trends | Not merged (branch [`prototype/parallel-b-read-board`](https://github.com/ucla-cs188-fall26/poker-cheaters/tree/prototype/parallel-b-read-board)) |
 
 ## The prediction backend (not used)
 
