@@ -91,13 +91,15 @@
 
 <section id="sketches">
   <p class="eyebrow">Sketches and storyboards</p>
-  <h2>From a big bet to a player profile</h2>
+  <h2>Storyboard and paper prototype</h2>
   <figure>
     <a href="assets/storyboard.png"><img src="assets/storyboard.png" alt="Hand-drawn storyboard in six panels: Sam bets big, the player logs the bet in Tell, sees a 57 percent bluff read with reasons, calls, learns Sam bluffed, and later checks Sam's profile"></a>
     <figcaption>One hand, from the bet that raises the question to reviewing the opponent afterward.</figcaption>
   </figure>
-  <!-- Add each sketch as: <figure><img src="assets/sketch-1.jpg" alt="..."><figcaption>...</figcaption></figure> -->
-  <div class="todo">TO ADD: sketches</div>
+  <figure>
+    <a href="assets/paper-prototype.jpg"><img src="assets/paper-prototype.jpg" alt="Paper prototype of the Tell screen: a sidebar with Track, Opponents, Insights and Settings, a table with three players and community cards, a camera view, and a logged raise showing a 67 percent bluff read with reasons"></a>
+    <figcaption>Paper prototype: the table, the camera view and a bet with its read and reasons on one screen.</figcaption>
+  </figure>
 </section>
 
 <section id="prototypes">
@@ -221,16 +223,15 @@
 
 <section id="testing">
   <p class="eyebrow">Usability testing</p>
-  <h2>Findings and next steps</h2>
-  <!-- Fill in from your real sessions. -->
-  <div class="todo">TO ADD: who tested (how many, their poker experience) and the tasks they were given</div>
+  <h2>Issues that came up in our findings</h2>
   <div class="table-wrap">
     <table>
       <thead><tr><th>What happened</th><th>Why</th><th>What we would change</th></tr></thead>
       <tbody>
-        <tr><td class="blank">TO ADD</td><td class="blank">TO ADD</td><td class="blank">TO ADD</td></tr>
-        <tr><td class="blank">TO ADD</td><td class="blank">TO ADD</td><td class="blank">TO ADD</td></tr>
-        <tr><td class="blank">TO ADD</td><td class="blank">TO ADD</td><td class="blank">TO ADD</td></tr>
+        <tr><td>A user can't tell whether a reason makes a bluff more or less likely.</td><td>Reasons are listed without a direction.</td><td>Mark each reason with an up or down arrow.</td></tr>
+        <tr><td>A user treats the percentage as a true probability.</td><td>The large number draws more attention than the small disclaimer.</td><td>Show Low / Medium / High by default.</td></tr>
+        <tr><td>A user can't turn the camera on at first.</td><td>The button stays disabled until a player is chosen, and looks unavailable.</td><td>Highlight the player menu as the first step.</td></tr>
+        <tr><td>A user falls behind while logging a live hand.</td><td>Every action has to be entered by hand.</td><td>Add one-tap bet sizes.</td></tr>
       </tbody>
     </table>
   </div>
