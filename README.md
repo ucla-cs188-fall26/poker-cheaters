@@ -1,6 +1,20 @@
-# poker-cheaters
+<p align="center">
+  <img src="docs/brand/tell-pixel-logo.png" width="772" alt="Tell logo: a pixel-art badge of a dealer with a playing-card head, next to gold TELL lettering and the line Catch the bluff">
+</p>
+
+# Tell
 
 A course project that estimates whether a poker player is bluffing. Specialist models read the player's face, their speech and the board. A decision model combines those outputs into a bluff score and its top 2-3 reasons. The working app is a card tracker on Vercel (see [Card tracker](#card-tracker)); the Python prediction backend is kept alongside it.
+
+## The name
+
+<img src="docs/brand/tell-pixel-emblem.png" width="192" align="right" alt="Tell emblem: the dealer in a black suit and red tie, his head the ace of diamonds, winking behind a monocle, inside a gold ring">
+
+In poker, a *tell* is a change in a player's behaviour that gives away what they are holding: a glance, a pause, a shift in their voice. Reading tells is what this app does, so that is its name. The repository is still called `poker-cheaters`.
+
+The mascot is a dealer whose head is the ace of diamonds. He winks with one eye and watches you with the other through a monocle. Both logo images are in [`docs/brand/`](docs/brand/).
+
+<br clear="right">
 
 ## Setup
 
