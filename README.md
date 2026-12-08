@@ -4,7 +4,7 @@
 
 # Tell
 
-A course project that estimates whether a poker player is bluffing. Specialist models read the player's face, their speech and the board. A decision model combines those outputs into a bluff score and its top 2-3 reasons. The working app is a card tracker on Vercel (see [Card tracker](#card-tracker)); the Python prediction backend is kept alongside it.
+A course project that estimates whether a poker player is bluffing. The working app, **Tell**, is a card tracker: one person logs a game hand by hand and gets a bluff read, with its main reasons, on each bet an opponent makes.
 
 ## The name
 
@@ -17,96 +17,89 @@ The mascot is a dealer whose head is the ace of diamonds. He winks with one eye 
 <br clear="right">
 
 ## Setup
+It runs on Vercel alone: a React (Vite) frontend plus serverless functions in `api/`, with a Neon Postgres database. A Python prediction backend is kept in `backend/`, but [the app doesn't use it](#the-prediction-backend-not-used).
 
-You need Node 22+, Docker, and Python 3.12 or 3.13.
+Project conventions are in [AGENTS.md](AGENTS.md).
 
-**Backend**
+## Run it locally
+
+You need Node 22+, the Vercel CLI (`npm i -g vercel`), a Google OAuth client and a Neon database.
+
+1. `npm install`
+2. Copy `.env.example` to `.env.local` and fill it in. Vercel won't pull Sensitive values, so copy the Google OAuth client and the Neon connection string from their consoles.
+3. Run `db/schema.sql` against the Neon database (SQL editor or `psql`). It is safe to run again.
+4. `vercel dev`, then open http://localhost:3000.
+
+Plain `npm run dev` serves only the frontend, so sign-in and the tracker don't work there.
+
+Other commands: `npm run build` and `npm run lint`. The app has no JavaScript tests yet.
+
+## Using the tracker
+
+Sign in with Google. The username and password form on the login page is visual only.
+
+1. **Start a session** on the Track page (`/sessions`).
+2. **Seat the table:** tap a + on the six-seat table to add each player, tap a player to give them the button, set the blinds, and deal. After that the button moves by itself each hand.
+3. **Log each action in turn.** The tracker knows whose turn it is, what they owe and what is in the pot, so you only enter bet sizes. It asks for the flop, turn and river when the betting closes, and handles all-ins and side pots.
+4. **Check the read.** When an opponent bets or raises:
+   - the **latest read** panel shows that bet's estimate and the reasons behind it, or says no single factor moved it much;
+   - each bet in the **This hand** list keeps its own badge, which you can tap for the reasons.
+5. **Optional face read:** turn the camera on, choose who it is pointed at, and calibrate their relaxed face for 10 seconds. Each bet they make then carries their recent expression changes. The video is processed in your browser and never recorded or uploaded; only derived scores are sent.
+6. **Pay the pot.** At the end of the hand, enter any cards that were shown and confirm who won. Shown cards are what label a player's bets as bluffs or value bets, and fill their profile.
+
+Other pages:
+
+- **Opponents:** each player's bluff rate, how readable they are, and the tells that showed up.
+- **Insights:** how often the reads held up, which signals pointed the right way, and your own play.
+- **Settings:** show reads as percentages or as low, medium and high; set starting blinds; choose a camera; or delete all your tracker data.
+
+## How a read is scored
+
+`api/_lib/scoring.js` combines features of the bet and board, the opponent's earlier bluff rate and the browser's face score as log-odds.
+
+- Most statistics weights (`api/_lib/statisticsWeights.js`) were fitted on public hand histories; a few, and the face weighting, are hand-set. See [backend/training/README.md](backend/training/README.md) to refit them.
+- The estimate is **uncalibrated**. It is not a probability, even when shown as a percentage.
+- A bet is labelled a bluff or value bet by a simple hand-strength rule (`api/_lib/bluffRule.js`) applied to shown cards. It is a working definition that needs team sign-off before the labels are used for training.
+- Bets by players who never showed their cards stay unlabelled.
+
+## Limits
+
+- Stack sizes aren't tracked, so mark a bet or call as all in yourself.
+- Straddles aren't supported.
+- Each user sees only their own sessions and opponents.
+
+## Design prototypes
+
+Three ways of showing the live read were compared:
+
+| Version | What it explores | Status |
+|---|---|---|
+| Badge in the hand list | A read attached to each action, reasons on tap | Kept |
+| Spotlight | One large read for the latest bet, reasons always shown | Chosen and merged ([PROTOTYPE.md](PROTOTYPE.md)) |
+| Read board | One row per opponent, comparing reads and trends | Not merged (branch `prototype/parallel-b-read-board`) |
+
+## The prediction backend (not used)
+
+`backend/` holds a FastAPI service for upload-based predictions, with its own local Postgres. It is kept for the prediction and ML work, but is not deployed and not called by the app. Its facial and speech models are stubs, and its statistics model no longer matches the tracker's scoring. The live multiplayer rooms once built on it were removed (git history, `f0fc29a`).
+
+To run it, you also need Docker and Python 3.12 or 3.13:
 
 ```sh
 docker compose up -d --wait            # start Postgres
 
 cd backend
 python3.13 -m venv .venv               # or python3.12
-source .venv/bin/activate
+source .venv/bin/activate              # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"                # add facial or speech to install those models' libraries
 alembic upgrade head
 uvicorn app.main:app --reload
+pytest                                 # tests
 ```
 
-API docs are at http://localhost:8000/docs, and the health check is at http://localhost:8000/api/health.
-
-**Frontend**
-
-```sh
-npm install
-npm run dev
-```
-
-Vite forwards `/api` requests to the backend on port 8000.
-
-**Tests**
-
-```sh
-cd backend && source .venv/bin/activate && pytest
-```
-
-## How a prediction works
-
-```
-                            ┌─ facial model ────┐
-POST /api/predictions  ───▶ ├─ speech model ────┼─▶ decision model ─▶ score + top reasons
-(game state + clips)        └─ statistics model ┘
-```
-
-Try it with a state-only request, using the `id` returned by the first command as the session ID:
-
-```sh
-curl -X POST localhost:8000/api/sessions -H 'Content-Type: application/json' -d '{"label": "demo"}'
-
-curl -X POST localhost:8000/api/predictions \
-  -F session_id=<session id> \
-  -F 'state={"street":"river","pot_size":100,"bet_size":150,"big_blind":2,"num_active_players":2,"target_position":"late","board":["Kd","7c","2h","9s","3d"],"observer_hole_cards":["Ah","Qs"]}'
-```
-
-To record what really happened, send `{"was_bluff": true, "outcome_source": "self_report"}` to `POST /api/predictions/<id>/outcome`. Those labels become the training data.
-
-## Card tracker
-
-The app you can run today. One person logs a game, hand by hand, and gets a bluff read on every bet. It runs on Vercel alone: the React frontend plus serverless functions in `api/`, with a Neon Postgres database.
-
-1. **Start a session** on the Track page (`/sessions`).
-2. **Seat the table**: tap a + on the six-seat table to add each player, tap a player to give them the button, set the blinds, and deal. After that the button moves by itself each hand.
-3. **Log each action in turn.** The tracker knows whose turn it is, what they owe and what is in the pot, so you only enter bet sizes. It asks for the flop, turn and river when the betting closes, and handles all-ins and side pots. An opponent's bets and raises come back with a bluff estimate and the top reasons behind it.
-4. **Optional face read:** turn the camera on, choose who it is pointed at, calibrate their relaxed face for 10 seconds, and each bet they make carries their recent expression changes. The video is processed in your browser and never recorded or uploaded; only derived scores are sent.
-5. **Pay the pot.** At the end of the hand, enter any cards that were shown and confirm who won. The pot resets for the next hand. Shown cards are what matters for the reads: that is what labels each of their bets as a bluff or a value bet, and fills their profile (bluff rate, how readable they are, and the tells that showed up).
-
-To run it locally:
-
-1. Install the Vercel CLI (`npm i -g vercel`) and run `vercel dev`. Plain `npm run dev` serves only the frontend.
-2. Copy `.env.example` to `.env.local` and fill it in. Vercel won't pull Sensitive values, so copy the Google OAuth client and the Neon connection string from their consoles.
-3. Run `db/schema.sql` against the Neon database (SQL editor or `psql`). It is safe to run again: every statement is `if not exists`.
-
-Things to know:
-
-- The statistics weights were fitted on public hand histories, and the face weighting is hand-set. The estimate is uncalibrated, so it is not a probability, and the screens say so.
-- A bet is scored as a bluff by a simple hand-strength rule (`api/_lib/bluffRule.js`). Agree on it as a team before using the labels for training.
-- Bets an opponent never showed down on stay unscored.
-- Each user sees only their own sessions and opponents.
-- Stack sizes aren't tracked, so mark a bet or call as all in yourself. Straddles aren't supported.
-
-## The prediction backend (not currently used)
-
-The FastAPI service described under Setup (upload prediction endpoints, models, Alembic, local Postgres) is kept for the prediction/ML work but is not deployed and not called by the app. The live multiplayer rooms that were built on it were removed, and can be found in git history (`f0fc29a`).
-
-## Current status
-
-- **Statistics model:** working, using hand-written poker rules.
-- **Card tracker scoring** (`api/_lib/scoring.js`): features of the bet and board with weights fitted on public hands, plus the face score from the browser, fused as log-odds.
-- **Facial and speech models:** stubs that don't affect the score. See [AGENTS.md](AGENTS.md) for how to implement them.
-- **Decision model:** a weighted baseline with hand-set weights. Its output is an unvalidated score rather than a true probability, so responses report `calibrated: false`.
+API docs are at http://localhost:8000/docs.
 
 ## Before collecting data
 
-- **Define a bluff.** Agree on a written rule before labelling anything, since hands that don't reach showdown have no cards to check.
-- **Get consent.** Faces and voices are biometric data, so everyone recorded must agree, and you should ask the instructor whether collecting a dataset needs IRB review. Raw clips are deleted after each request, and only model outputs are stored.
+- **Agree on what a bluff is** before using any labels, since hands that don't reach showdown have no cards to check.
+- **Get consent.** Faces are biometric data, so everyone on camera must agree, and you should ask the instructor whether collecting a dataset needs IRB review.
 - **Keep it to research and demos.** Using this in real-money games would likely break the rules.
