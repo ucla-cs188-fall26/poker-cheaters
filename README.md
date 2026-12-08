@@ -43,7 +43,7 @@ The mascot is a dealer whose head is the ace of diamonds. He winks with one eye 
 
 ## How it's built
 
-The deployed app runs on Vercel alone: a React (Vite) frontend plus serverless functions in `api/`, with a Neon Postgres database. Local mode (`scripts/local.js`) runs the same frontend and functions in one Node process with an embedded Postgres. A Python prediction backend is kept in `backend/`, but [the app doesn't use it](#the-prediction-backend-not-used).
+The deployed app runs on Vercel alone: a React (Vite) frontend plus serverless functions in `api/`, with a Neon Postgres database. Local mode (`scripts/local.js`) runs the same frontend and functions in one Node process with an embedded Postgres. The [Python code in `backend/`](#the-python-backend) holds the weight-training scripts and a prediction service the app doesn't use.
 
 Project conventions are in [AGENTS.md](AGENTS.md).
 
@@ -104,11 +104,16 @@ Three ways of showing the live read were compared:
 | Spotlight | One large read for the latest bet, reasons always shown | Chosen and merged ([PROTOTYPE.md](PROTOTYPE.md)) |
 | Read board | One row per opponent, comparing reads and trends | Not merged (branch [`prototype/parallel-b-read-board`](https://github.com/ucla-cs188-fall26/poker-cheaters/tree/prototype/parallel-b-read-board)) |
 
-## The prediction backend (not used)
+## The Python backend
 
-`backend/` holds a FastAPI service for upload-based predictions, with its own local Postgres. It is kept for the prediction and ML work, but is not deployed and not called by the app. Its facial and speech models are stubs, and its statistics model no longer matches the tracker's scoring. The live multiplayer rooms once built on it were removed (git history, `f0fc29a`).
+`backend/` holds two separate things:
 
-To run it, you also need Docker and Python 3.12 or 3.13:
+- **Training scripts** (`backend/training/statistics/`), which are in use. They are run by hand to fit the weights the tracker scores with, and write them to `api/_lib/statisticsWeights.js`. See [backend/training/README.md](backend/training/README.md).
+- **A FastAPI prediction service** (`backend/app/`), which the app doesn't use. It is not deployed or called, and is kept for later prediction and ML work.
+
+Live multiplayer rooms were once started on this service (`f0fc29a`) and later removed (`49a9b0a`).
+
+To run the prediction service, you also need Docker and Python 3.12 or 3.13:
 
 ```sh
 docker compose up -d --wait            # start Postgres
