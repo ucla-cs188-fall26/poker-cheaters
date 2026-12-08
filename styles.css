@@ -1,0 +1,143 @@
+:root {
+  --bg: #0b1411;
+  --surface: #12201b;
+  --border: #243830;
+  --text: #edeae0;
+  --muted: #b7c2bb;
+  --gold: #f4c95d;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+a { color: var(--gold); }
+img { display: block; max-width: 100%; height: auto; }
+
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  justify-content: center;
+  padding: 12px 20px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+nav a { color: var(--muted); text-decoration: none; }
+nav a:hover { color: var(--gold); }
+nav .brand { color: var(--gold); font-weight: 800; }
+
+header, section, footer { max-width: 980px; margin: 0 auto; padding: 56px 20px; }
+header { text-align: center; padding-top: 80px; }
+section { border-top: 1px solid var(--border); }
+footer { border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+
+h1 { font-size: clamp(32px, 6vw, 56px); line-height: 1.1; margin: 0 0 16px; }
+h2 { font-size: 28px; line-height: 1.25; margin: 0 0 16px; }
+h3 { margin: 32px 0 12px; }
+h4 { margin: 0 0 8px; }
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.lede { max-width: 640px; margin: 0 auto 28px; color: var(--muted); font-size: 18px; }
+.team { color: var(--muted); font-size: 14px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.button {
+  padding: 10px 22px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+}
+.button.primary { background: var(--gold); border-color: var(--gold); color: var(--bg); }
+
+.statement {
+  margin: 0 0 28px;
+  padding-left: 20px;
+  border-left: 4px solid var(--gold);
+  font-size: clamp(20px, 3vw, 26px);
+  line-height: 1.45;
+}
+
+.card, .goal, figure {
+  margin: 16px 0;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.card h3 { margin-top: 0; }
+.card p:last-child { margin-bottom: 0; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.grid .card { margin: 0; }
+.quote { color: var(--gold); font-size: 18px; margin: 8px 0; }
+.quote span { display: block; color: var(--muted); font-size: 13px; }
+
+.table-wrap { overflow-x: auto; margin: 20px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-size: 13px; }
+.blank { color: var(--muted); font-style: italic; }
+
+.compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+figure img { border-radius: 8px; }
+figcaption { margin-top: 12px; color: var(--muted); font-size: 15px; }
+figcaption strong { display: block; color: var(--text); font-size: 18px; }
+figcaption ul { padding-left: 18px; margin-bottom: 0; }
+.chosen { border: 2px solid var(--gold); }
+.tag, .status {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+}
+.tag { margin-bottom: 8px; }
+
+.goal h3 { margin: 0 0 8px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-top: 16px; }
+.two ul { margin: 0; padding-left: 18px; }
+.two li { margin-bottom: 6px; }
+
+.todo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
+  padding: 20px;
+  border: 2px dashed var(--gold);
+  border-radius: 12px;
+  color: var(--gold);
+  text-align: center;
+}
+.video { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; }
+iframe.video { border: 0; }
+
+@media (max-width: 400px) {
+  .compare, .grid, .two { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .compare { grid-template-columns: 1fr; }
+}
+
+@media (min-width: 761px) {
+  .pairs { grid-template-columns: 1fr 1fr; }
+}

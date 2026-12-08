@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tell: reading bluffs against a player's own baseline</title>
+  <meta name="description" content="Tell is a CS 188 project that estimates whether a poker player is bluffing and shows the reasons behind the estimate.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav>
+  <a class="brand" href="#top">Tell</a>
+  <a href="#problem">Problem</a>
+  <a href="#research">Research</a>
+  <a href="#sketches">Sketches</a>
+  <a href="#prototypes">Prototypes</a>
+  <a href="#goals">Design goals</a>
+  <a href="#demo">Demo</a>
+  <a href="#testing">Testing</a>
+</nav>
+
+<header id="top">
+  <p class="eyebrow">UCLA CS 188 · Poker Cheaters</p>
+  <h1>A bluff read that shows its work.</h1>
+  <p class="lede">Tell is a poker hand tracker. Log the bets, and each opponent bet or raise comes back with a bluff estimate and the reasons behind it. An optional camera read compares a face with that same person's resting baseline.</p>
+  <p class="actions">
+    <a class="button primary" href="https://poker-cheaters-nu.vercel.app">Try the app</a>
+    <a class="button" href="#demo">Watch the demo</a>
+    <a class="button" href="https://github.com/ucla-cs188-fall26/poker-cheaters">Code</a>
+  </p>
+  <p class="team">David Kim · Zachary Doll · Isaac Lee</p>
+</header>
+
+<main>
+
+<section id="problem">
+  <p class="eyebrow">Problem statement</p>
+  <blockquote class="statement">Casual poker players judge a bluff by how far an opponent departs from that opponent's own usual behavior and betting, but at the table they have only memory and gut feeling to track that baseline, and any single signal is easy to fake.</blockquote>
+  <div class="card">
+    <h3>Technical insight</h3>
+    <p>Bluff reading can be reformulated as per-player anomaly detection: measure each signal as a deviation from that player's own baseline, add the deviations up as independent pieces of evidence, and report the largest contributors as the explanation.</p>
+  </div>
+</section>
+
+<section id="research">
+  <p class="eyebrow">User research</p>
+  <h2>Five poker players, one shared protocol</h2>
+  <p>We ran semi-structured interviews with casual and beginner players: three before our first design critique and two after the second, to probe our riskiest assumption. Every interview covered experience, how they read bluffs, the order in which they use information, how reliable they think tells are, and what an AI tool would need to do to earn their trust. Later interviews added follow-ups on where a read should appear, how fast, and whether the tool should say "not enough information."</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Participant</th><th>How they play</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td>Mostly cards and math (about 80%), some reading of people (20%)</td></tr>
+        <tr><td>P2</td><td>2–3 years; family home games monthly, casino once or twice a year</td></tr>
+        <tr><td>P3</td><td>Weekly cash games with friends, $20 buy-in</td></tr>
+        <tr><td>P4</td><td>Playing since about 16; cash games once or twice a month</td></tr>
+        <tr><td>P5</td><td>Beginner; home games every couple of months</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>What we heard</h3>
+  <div class="grid pairs">
+    <div class="card">
+      <h4>Tells are changes, and they can be faked</h4>
+      <p>P4 compares current betting and behavior with how that person normally plays. P5 watches for someone "suddenly acting differently" and has been fooled by a relative's fake tell.</p>
+      <p class="quote">"faces of stone" <span>P2, on experienced players</span></p>
+    </div>
+    <div class="card">
+      <h4>A bare number is not enough</h4>
+      <p>P1 would not trust a probability with no explanation. P3 wants only the two or three patterns that mattered most.</p>
+      <p class="quote">"a black box that spits out a label" <span>P5, on a read without reasons</span></p>
+    </div>
+    <div class="card">
+      <h4>Keep it quick and coarse</h4>
+      <p>P4 would look for 10–15 seconds at most and prefers a 1–10 scale or colors. P5 wants low, medium or high.</p>
+      <p class="quote">"too specific" <span>P4, on percentages</span></p>
+    </div>
+    <div class="card">
+      <h4>Fairness and consent matter</h4>
+      <p>No one welcomed an opponent secretly using it on them.</p>
+      <p class="quote">"a little violated" <span>P2</span></p>
+      <p class="quote">"absolutely horrible" <span>P3</span></p>
+      <p class="quote">"good for practicing, but that's it" <span>P3</span></p>
+    </div>
+  </div>
+</section>
+
+<section id="sketches">
+  <p class="eyebrow">Sketches and storyboards</p>
+  <h2>Early ideas on paper</h2>
+  <!-- Replace each placeholder with: <figure><img src="assets/sketch-1.jpg" alt="..."><figcaption>...</figcaption></figure> -->
+  <div class="grid">
+    <div class="todo">TO ADD: sketch 1</div>
+    <div class="todo">TO ADD: sketch 2</div>
+    <div class="todo">TO ADD: storyboard</div>
+  </div>
+</section>
+
+<section id="prototypes">
+  <p class="eyebrow">Parallel prototypes</p>
+  <h2>How should a live read appear?</h2>
+  <p>Both prototypes branched from the same version of the app and use the same scoring, so only the display differs. Click a panel to see the full screen. Before them, a read was a small badge in the hand log that you had to click for reasons.</p>
+
+  <div class="compare">
+    <figure class="chosen">
+      <a href="assets/prototype-a-spotlight.png"><img src="assets/prototype-a-panel.png" alt="Prototype A: a large panel showing 43 percent for one player, a meter, and two reasons"></a>
+      <figcaption>
+        <span class="tag">Chosen</span>
+        <strong>A · Spotlight</strong>
+        One large read for the newest bet, with its reasons always open.
+        <ul>
+          <li><b>Good:</b> readable at a glance; reasons need no tap.</li>
+          <li><b>Cost:</b> other opponents drop out of view.</li>
+        </ul>
+      </figcaption>
+    </figure>
+    <figure>
+      <a href="assets/prototype-b-read-board.png"><img src="assets/prototype-b-panel.png" alt="Prototype B: a row per opponent with bars for each bet, the latest read and the average"></a>
+      <figcaption>
+        <strong>B · Read board</strong>
+        One row per opponent with a bar for each bet, the latest read and the average, highest first.
+        <ul>
+          <li><b>Good:</b> compares players and shows trends.</li>
+          <li><b>Cost:</b> denser; reasons take a tap (added after this screenshot).</li>
+        </ul>
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="card">
+    <h3>Why we chose the spotlight</h3>
+    <p>A decision at the table is about one bettor, right now. P4 would spend only 10–15 seconds on a read, and P3 wanted just the few things that mattered. The spotlight answers that without any interaction and keeps the reasons next to the number, which is our first design goal. We merged it into the app and kept the hand log below it, so earlier bets are still there to review.</p>
+  </div>
+
+  <figure>
+    <a href="assets/starting-point-hand-log.png"><img src="assets/starting-point-hand-log.png" alt="Hand log listing each bet with a small bluff badge"></a>
+    <figcaption>The starting point: a badge beside each bet in the hand log.</figcaption>
+  </figure>
+</section>
+
+<section id="goals">
+  <p class="eyebrow">Design goals</p>
+  <h2>What we aimed for, and how far we got</h2>
+
+  <article class="goal">
+    <h3>1. Say why, not just how likely</h3>
+    <span class="status">Partly met</span>
+    <div class="two">
+      <div>
+        <h4>In the system</h4>
+        <ul>
+          <li>Up to three reasons per bet, each a real term of the score rather than text written afterward.</li>
+          <li>The newest read shows its reasons without a click.</li>
+          <li>When nothing stands out, it says so.</li>
+          <li>Reads can be shown as percentages or as Low / Medium / High.</li>
+          <li>Every read is labeled an unvalidated estimate.</li>
+          <li>A session review lists each hand, whether each read was right once cards were shown, and its top reason.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>What could be better</h4>
+        <ul>
+          <li>The spotlight does not show whether a reason pushed toward or away from a bluff.</li>
+          <li>Some reasons, such as "Bet came on the flop," teach little on their own.</li>
+          <li>Percentages are the default, though P4 and P5 preferred coarser signals.</li>
+          <li>The session review shows only one reason per bet, with no longer explanation.</li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+  <article class="goal">
+    <h3>2. Use more than the face, and respect privacy and fairness</h3>
+    <span class="status">Partly met</span>
+    <div class="two">
+      <div>
+        <h4>In the system</h4>
+        <ul>
+          <li>Combines bet size, board, position, betting line and the opponent's past shown bluffs.</li>
+          <li>The face read is optional, carries less weight, and compares a person only with their own 10-second baseline.</li>
+          <li>Video is processed in the browser and never recorded or uploaded; only derived scores are sent.</li>
+          <li>The app warns that live assistance and recording may break venue rules or need consent.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>What could be better</h4>
+        <ul>
+          <li>Nothing asks the person on camera for consent.</li>
+          <li>Reads appear live, although we had meant to emphasize post-game review.</li>
+          <li>Speech is not used yet, and the face weighting is hand-set.</li>
+          <li>Only the face and bluff history are specific to a player. Bet sizes are not yet compared with that player's usual sizing, so our technical insight is only partly built.</li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+  <div class="card">
+    <h3>How accurate is it?</h3>
+    <p>The betting weights were fitted on 7,626 bets (2,245 bluffs) from public hand histories. On held-out bets the AUC was <b>0.63</b>, where 0.5 is chance: some signal, far from reliable. Those hands come from professionals and a bot, not home games, and we have not validated the face signal.</p>
+  </div>
+</section>
+
+<section id="demo">
+  <p class="eyebrow">Demo</p>
+  <h2>Two core scenarios</h2>
+  <h3>1. Live bluff read</h3>
+  <iframe class="video" src="https://drive.google.com/file/d/1v7quzH-0n-YgBVNFKwOYuPqm2GhiEgxW/preview" title="Tell demo: 1. Live bluff read" allow="autoplay; fullscreen" allowfullscreen></iframe>
+  <h3>2. Review and learn</h3>
+  <iframe class="video" src="https://drive.google.com/file/d/1RIxDf77idHI32SpLswzjVdQcSI-J1iuh/preview" title="Tell demo: 2. Review and learn" allow="autoplay; fullscreen" allowfullscreen></iframe>
+</section>
+
+<section id="testing">
+  <p class="eyebrow">Usability testing</p>
+  <h2>Findings and next steps</h2>
+  <!-- Fill in from your real sessions. -->
+  <div class="todo">TO ADD: who tested (how many, their poker experience) and the tasks they were given</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>What happened</th><th>Why</th><th>What we would change</th></tr></thead>
+      <tbody>
+        <tr><td class="blank">TO ADD</td><td class="blank">TO ADD</td><td class="blank">TO ADD</td></tr>
+        <tr><td class="blank">TO ADD</td><td class="blank">TO ADD</td><td class="blank">TO ADD</td></tr>
+        <tr><td class="blank">TO ADD</td><td class="blank">TO ADD</td><td class="blank">TO ADD</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Next steps from our own review</h3>
+  <ul>
+    <li>Mark each reason as raising or lowering the estimate.</li>
+    <li>Add a consent step before the camera turns on.</li>
+    <li>Compare each bet with that opponent's usual sizing.</li>
+    <li>Check the estimate against labeled hands from real home games.</li>
+    <li>Show every reason in the session review and highlight the key hands.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <p>Tell is a course project for research and demonstration. Do not use it in real-money games.</p>
+</footer>
+
+</body>
+</html>
