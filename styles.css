@@ -141,3 +141,8 @@ iframe.video { border: 0; }
 @media (min-width: 761px) {
   .pairs { grid-template-columns: 1fr 1fr; }
 }
+
+#prototypes { max-width: 1200px; }
+@media (min-width: 981px) {
+  .compare { grid-template-columns: repeat(3, 1fr); }
+}
