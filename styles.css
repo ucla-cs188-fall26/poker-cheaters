@@ -142,7 +142,9 @@ iframe.video { border: 0; }
   .pairs { grid-template-columns: 1fr 1fr; }
 }
 
-#prototypes { max-width: 1200px; }
-@media (min-width: 981px) {
+#prototypes { max-width: 1400px; }
+@media (min-width: 700px) {
   .compare { grid-template-columns: repeat(3, 1fr); }
 }
+.compare figure { margin: 0; padding: 14px; min-width: 0; }
+.compare figure img { width: 100%; aspect-ratio: 801 / 274; object-fit: contain; }
